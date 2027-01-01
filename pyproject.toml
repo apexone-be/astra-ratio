@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astra-ratio"
+dynamic = ["version"]
+description = "Check Astra allowance ratios from local Codex logs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/apexone-be/astra-ratio"
+Issues = "https://github.com/apexone-be/astra-ratio/issues"
+
+[project.scripts]
+astra-ratio = "astra_ratio.cli:main"
+
+[tool.setuptools]
+packages = ["astra_ratio"]
+
+[tool.setuptools.dynamic]
+version = {attr = "astra_ratio.__version__"}

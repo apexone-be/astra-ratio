@@ -3,7 +3,6 @@ from contextlib import closing
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import runpy
 import shutil
 import sqlite3
 import subprocess
@@ -12,8 +11,9 @@ import tempfile
 import time
 import unittest
 
+from astra_ratio import cli
+
 SCRIPT = Path(__file__).resolve().parents[1] / "astra-ratio.py"
-api = runpy.run_path(str(SCRIPT))
 NEW, OLD, SOL = "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"
 NOW = int(time.time()) - 1000
 
@@ -75,8 +75,8 @@ class RatioTest(unittest.TestCase):
 
     def write_compressed(self, records, name):
         data = "".join(json.dumps(r) + "\n" for r in records).encode()
-        if api["zstd"] is not None:
-            data = api["zstd"].compress(data)
+        if cli.zstd is not None:
+            data = cli.zstd.compress(data)
         elif shutil.which("zstd"):
             data = subprocess.run(["zstd", "-qc"], input=data, capture_output=True, check=True).stdout
         else:
@@ -122,7 +122,7 @@ class RatioTest(unittest.TestCase):
         return proc.stdout
 
     def test_examples(self):
-        summary = f"Astra 3x: 3x allowance [2.854x–3.154x] NEAR_3X | Reset {api['utc'](NOW + 10000)}"
+        summary = f"Astra 3x: 3x allowance [2.854x–3.154x] NEAR_3X | Reset {cli.utc(NOW + 10000)}"
         self.assertEqual(self.cli(ALL, "-q").strip(), summary)
         self.assertEqual(self.cli(ALL, "--compare", "both", "-q").splitlines(), [
             "Equal tokens: 1.333x weekly cost [1.268x–1.402x] SOL_USES_LESS",
@@ -185,7 +185,7 @@ class RatioTest(unittest.TestCase):
 
     def test_rates(self):
         for model in (NEW, OLD, SOL):
-            self.assertEqual(api["credits"]((2000000, 1000000, 1000000), model),
+            self.assertEqual(cli.credits((2000000, 1000000, 1000000), model),
                              302.5 if model == SOL else 1210)
 
     def test_halving(self):
@@ -398,8 +398,8 @@ class RatioTest(unittest.TestCase):
         (self.root / "archived_sessions").mkdir()
         self.write(ASTRA, "sessions/astra.jsonl")
         self.write_compressed(SOL_DATA, "archived_sessions/sol.jsonl.zst")
-        stats = api["Diagnostics"]()
-        events = api["load"](sessions, 0, time.time(), stats)
+        stats = cli.Diagnostics()
+        events = cli.load(sessions, 0, time.time(), stats)
         self.assertEqual([event.model for event in events], [NEW, NEW, SOL, SOL])
         self.assertEqual((stats.files, stats.compressed_files), (2, 1))
 

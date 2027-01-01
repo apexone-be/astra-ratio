@@ -25,7 +25,7 @@ python3 astra-ratio.py
 py -3 astra-ratio.py
 ```
 
-If necessary, [install Python](https://www.python.org/downloads/). With [uv](https://docs.astral.sh/uv/) you can also run `uv run --python 3.12 astra-ratio.py`. On macOS and Linux, `./astra-ratio.py` works when the file is executable.
+To run the checkout with [uvx](https://docs.astral.sh/uv/guides/tools/), use `uvx --from . astra-ratio`. To install the command in an active Python virtual environment, run `python -m pip install .`, then use `astra-ratio`. Both examples run from the project directory. On macOS and Linux, `./astra-ratio.py` also works when the file is executable.
 
 The script streams plain `.jsonl` and compressed `.jsonl.zst` sessions from `~/.codex/sessions` and its sibling `archived_sessions` directory. If both forms of the same file are present in one directory, it uses the plain file. It makes no network requests, needs no API key and spends no model quota. Verbose output includes the sessions path. Keep your logs private.
 

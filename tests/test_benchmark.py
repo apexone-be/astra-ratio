@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 import io
 import json
 from pathlib import Path
-import runpy
 import subprocess
 import sys
 import tempfile
@@ -12,9 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import benchmark
-
-api = runpy.run_path(str(Path(__file__).resolve().parents[1] / "astra-ratio.py"))
+from astra_ratio import benchmark, cli
 
 SERVER = """
 import json
@@ -94,7 +91,7 @@ class BenchmarkTest(unittest.TestCase):
     def run_benchmark(self, answer):
         out, err = io.StringIO(), io.StringIO()
         with patch("sys.stdin", io.StringIO(answer)), redirect_stdout(out), redirect_stderr(err):
-            code = benchmark.main(self.args, api["credits"], api["tokens"], api["Progress"], api["NEW"], api["SOL"])
+            code = benchmark.main(self.args, cli.credits, cli.tokens, cli.Progress, cli.NEW, cli.SOL)
         return code, out.getvalue(), err.getvalue()
 
     def test_decline_starts_no_server(self):
@@ -138,13 +135,13 @@ class BenchmarkTest(unittest.TestCase):
                 (False, True, Terminal(), "Progress: Running\n"),
                 (False, False, io.StringIO(), "Progress: Running\n"),
                 (True, False, Terminal(), "")):
-            progress = api["Progress"](quiet, verbose, terminal)
+            progress = cli.Progress(quiet, verbose, terminal)
             progress.show("Running")
             self.assertEqual(terminal.getvalue(), expected)
 
     def test_desktop_rollout_requires_requested_effort(self):
         earliest = int(time.time()) - 10
-        model = api["NEW"]
+        model = cli.NEW
         rows = [
             {"type": "session_meta", "payload": {"cwd": str(self.repo)}},
             {"type": "turn_context", "payload": {"model": model, "effort": "high"}},
@@ -156,7 +153,7 @@ class BenchmarkTest(unittest.TestCase):
         path = self.root / "trial.jsonl"
         def verify(*effort):
             path.write_text("".join(json.dumps(row) + "\n" for row in rows))
-            return api["desktop_benchmark_usage"](path, model, self.repo, earliest, *effort)
+            return cli.desktop_benchmark_usage(path, model, self.repo, earliest, *effort)
         usage = verify()
         self.assertEqual(usage["seconds"], 1.5)
         self.assertEqual(usage["standard_credits"], 0.4)

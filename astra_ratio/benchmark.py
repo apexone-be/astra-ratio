@@ -212,7 +212,7 @@ def desktop_trial(server, model, checkout, prompt_path, effort, inspect_usage, p
 
 
 def main(argv, credits, token_counts, progress_type, astra, sol, inspect_usage=None):
-    parser = argparse.ArgumentParser(prog="astra-ratio.py benchmark", description=__doc__)
+    parser = argparse.ArgumentParser(prog=f"{Path(sys.argv[0]).name} benchmark", description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Git repository (default: current directory)")
     parser.add_argument("--commit", default="HEAD", help="starting Git revision (default: HEAD)")
     parser.add_argument("--prompt", required=True, type=Path, help="task instructions in a local file")
