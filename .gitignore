@@ -1,0 +1,20 @@
+# Private session logs copied into the project
+*.jsonl
+
+# Local agent instructions and settings
+AGENTS.md
+.agents/
+.codex/
+
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# macOS
+.DS_Store
+
+# Local environment settings
+.env
+.env.*
+!.env.example
