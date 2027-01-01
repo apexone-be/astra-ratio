@@ -4,34 +4,28 @@ astra-ratio checks whether **GPT-6.3 Astra provides about 3× the included usage
 
 ## Quick start
 
-Clone the repository with Git, or download it from GitHub.
+Run the [PyPI package](https://pypi.org/project/astra-ratio/) with [uvx](https://docs.astral.sh/uv/guides/tools/).
 
 ```bash
-git clone https://github.com/apexone-be/astra-ratio.git
-cd astra-ratio
+uvx astra-ratio
 ```
 
-Use Python 3.9 or later. Python 3.14 and later can read compressed Codex sessions using the standard library. On Python 3.9–3.13, install the `zstd` executable if your session directory contains `.jsonl.zst` files. Open a terminal in the downloaded or cloned folder.
-
-**macOS or Linux**
+Alternatively, install with pip in an active Python virtual environment.
 
 ```bash
-python3 astra-ratio.py
+pip install astra-ratio
+astra-ratio
 ```
 
-**Windows**
+Use Python 3.9 or later. On Python 3.9–3.13, install the `zstd` executable if your sessions include `.jsonl.zst` files. Python 3.14 and later can read them directly.
 
-```powershell
-py -3 astra-ratio.py
-```
+From a source checkout, use `python3 astra-ratio.py` on macOS or Linux, or `py -3 astra-ratio.py` on Windows.
 
-To run the checkout with [uvx](https://docs.astral.sh/uv/guides/tools/), use `uvx --from . astra-ratio`. To install the command in an active Python virtual environment, run `python -m pip install .`, then use `astra-ratio`. Both examples run from the project directory. On macOS and Linux, `./astra-ratio.py` also works when the file is executable.
-
-The script streams plain `.jsonl` and compressed `.jsonl.zst` sessions from `~/.codex/sessions` and its sibling `archived_sessions` directory. If both forms of the same file are present in one directory, it uses the plain file. It makes no network requests, needs no API key and spends no model quota. Verbose output includes the sessions path. Keep your logs private.
+The passive check streams plain `.jsonl` and compressed `.jsonl.zst` sessions from `~/.codex/sessions` and its sibling `archived_sessions` directory. If both forms of the same file are present in one directory, it uses the plain file. The check runs offline, needs no API key and spends no model quota. Verbose output includes the sessions path. Keep your logs private.
 
 ## Reading the results
 
-An illustrative run of `python3 astra-ratio.py -q` with sufficient Standard-speed data prints:
+An illustrative run of `astra-ratio -q` with sufficient Standard-speed data prints the following result.
 
 ```text
 Astra 3x: 3x allowance [2.854x–3.154x] NEAR_3X | Reset 2027-01-05 06:06:06+00:00
@@ -43,12 +37,12 @@ If you rarely use one of the Astra models, expect `INSUFFICIENT_DATA`. The repor
 
 ## Comparing Astra with Sol
 
-Run `python3 astra-ratio.py --compare sol` to compare weekly quota shares for identical input, cached input and output token counts. The report includes the token usage at which Astra would break even with Sol.
+Run `astra-ratio --compare sol` to compare weekly quota shares for identical input, cached input and output token counts. The report includes the token usage at which Astra would break even with Sol.
 
 Identical prompts can produce different amounts of work. To compare actual token consumption, use two existing, dedicated `.jsonl` or `.jsonl.zst` session files, one per model. Replace the example paths with your files, **Astra first**.
 
 ```bash
-python3 astra-ratio.py --compare sol --tasks ./astra.jsonl ./sol.jsonl
+astra-ratio --compare sol --tasks ./astra.jsonl ./sol.jsonl
 ```
 
 Choose fresh, single-model sessions that started from equivalent context and reached the same acceptance criteria. Include retries and corrections. Check the results yourself for quality. The script compares the entire recorded usage in each file and cannot identify which answer was better. Work in separate subagent files is outside the task totals.
@@ -62,7 +56,7 @@ The task files can be outside the history directory. Use matching account and pl
 The opt-in runner requires Git and a Codex app-server that exposes both models with your ChatGPT sign-in. Run it from the repository you want to test. Write the task in a local file, pass its path to `--prompt`, and put the shared test command last. The example uses a Python project and the current Git commit, which is the default.
 
 ```bash
-python3 /path/to/astra-ratio/astra-ratio.py benchmark --prompt ./my-task.md --test python3 -m unittest discover -s tests
+astra-ratio benchmark --prompt ./my-task.md --test python3 -m unittest discover -s tests
 ```
 
 The runner previews the commit and settings and waits for you to type `yes`. It runs Astra and Sol sequentially in separate clean checkouts of that commit at Standard speed. Reasoning defaults to High. Use `--effort medium` before `--test` to run both at Medium. It runs the same test command in each checkout and saves the changes, test logs, wall-clock time, token counts, and Standard-rate credit equivalents in the printed results directory. It checks that `tests` remains unchanged before running the suite. Supply `--test-path PATH` before `--test` for a different test layout, repeating it for fixtures or test configuration as needed. The regular log analysis and `--tasks` remain offline.
